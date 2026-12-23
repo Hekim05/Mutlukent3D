@@ -14,8 +14,9 @@ button:focus-visible{outline:3px solid #ffd45e;outline-offset:2px}
 #mode{display:flex;border-radius:10px;overflow:hidden}#mode button{border-radius:0}#mode button[aria-pressed=true]{background:#c4552d}
 #joy{position:fixed;left:22px;bottom:calc(190px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;background:#10261c66;border:2px solid #ffffff88;touch-action:none}
 #joy i{position:absolute;left:33px;top:33px;width:46px;height:46px;border-radius:50%;background:#fffffff0}
-#tan{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:8px}#hud{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;background:radial-gradient(#0000 45%,#0208)}#intro2{background:#c4241c!important;color:#fff!important}#uc3{grid-column:1/-1;background:#7dffa8!important}
+#tan{align-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:8px}#hud{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;background:radial-gradient(#0000 45%,#0208)}
 #intro,#intro2,#uc3{pointer-events:auto;font:inherit;font-size:16px;font-weight:700;color:#1d2a20;background:#ffc861;border:0;border-radius:10px;min-height:48px;cursor:pointer}
+#intro{grid-column:1/-1}#tan #intro2,#tan #uc3{min-height:44px;font-size:13px;font-weight:500;color:#ffffffd9;background:#17382a99;width:fit-content;padding:0 12px}#tan #intro2{justify-self:end}#tan{gap:6px 8px!important}
 #tour{position:fixed;inset:auto 0 0;padding:70px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#0c1a1300,#0c1a13e0 45%);display:flex;flex-direction:column;gap:14px;pointer-events:none}
 #cap{margin:0 auto;max-width:34em;min-height:5.2em;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:clamp(18px,2.4vw,24px);line-height:1.35;font-weight:600;text-wrap:balance;transition:opacity .5s}
 #tour div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#tour button{pointer-events:auto;font:inherit;color:#fff;background:#ffffff2e;border:0;border-radius:10px;min-height:44px;padding:0 13px;cursor:pointer}#pause{background:#ffc861!important;color:#1d2a20!important;min-width:112px}#rate{min-width:86px}
@@ -49,7 +50,7 @@ body.t #top,body.t #bot,body.t #joy{display:none}
 <div id="toast" role="status" hidden></div>
 <div id="load"><b>Bostan hazırlanıyor</b><div id="bar"><i></i></div><span id="msg">Yükleniyor</span></div>
 <script>
-const APP_VERSION='2026.12.23-15';document.getElementById('ver').textContent=APP_VERSION;
+const APP_VERSION='2026.12.23-16';document.getElementById('ver').textContent=APP_VERSION;
 const toast=(m,s=4000)=>{const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.z);toast.z=setTimeout(()=>t.hidden=true,s)};
 if('serviceWorker' in navigator){
  const vardi=!!navigator.serviceWorker.controller;let bir=false;
