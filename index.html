@@ -49,7 +49,7 @@ body.t #top,body.t #bot,body.t #joy{display:none}
 <div id="toast" role="status" hidden></div>
 <div id="load"><b>Bostan hazırlanıyor</b><div id="bar"><i></i></div><span id="msg">Yükleniyor</span></div>
 <script>
-const APP_VERSION='2026.12.23-13';document.getElementById('ver').textContent=APP_VERSION;
+const APP_VERSION='2026.12.23-14';document.getElementById('ver').textContent=APP_VERSION;
 const toast=(m,s=4000)=>{const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.z);toast.z=setTimeout(()=>t.hidden=true,s)};
 if('serviceWorker' in navigator){
  const vardi=!!navigator.serviceWorker.controller;let bir=false;
@@ -100,22 +100,24 @@ function fix(m){for(const k of['map','normalMap'])if(m[k])m[k].anisotropy=touch?
  if(/^(l_|corn)/.test(m.name)){m.side=T.DoubleSide;m.envMapIntensity=.9;if(m.map){m.transparent=false;m.alphaTest=.36;m.alphaToCoverage=true}
   m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')}}
  if(m.name==='fence'){m.transparent=true;m.depthWrite=false;m.side=T.DoubleSide}
+ if(m.name==='a_golge'){m.transparent=true;m.depthWrite=false;m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2}
  if(m.name==='glass'){m.envMapIntensity=1.5}}
 try{
- const buf=await get('./bostan.glb',8875316,f=>{$('bar').firstChild.style.width=Math.min(100,f*100)+'%';$('msg').textContent='%'+Math.min(100,Math.round(f*100))});
+ const buf=await get('./bostan-2.glb',12010264,f=>{$('bar').firstChild.style.width=Math.min(100,f*100)+'%';$('msg').textContent='%'+Math.min(100,Math.round(f*100))});
  $('msg').textContent='Sahne kuruluyor';const tl=new T.TextureLoader();for(const[k,u]of[['pano','./gok.jpg'],['west','./bati.jpg']]){const t=await tl.loadAsync(u);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;if(k==='pano')t.wrapS=T.RepeatWrapping;U[k].value=t}
  const cib=window.createImageBitmap;window.createImageBitmap=undefined;/* dokular <img> ile acilsin */
- const D=await(await fetch('./yerlesim.json')).json(),g=await new GLTFLoader().parseAsync(buf,'');
+ const D=await(await fetch('./yerlesim-2.json')).json(),g=await new GLTFLoader().parseAsync(buf,'');
  window.createImageBitmap=cib;const seen=new Set();g.scene.traverse(o=>{if(o.isMesh&&!seen.has(o.material)){seen.add(o.material);fix(o.material)}});
  const main=g.scene.getObjectByName('Mutlukent');main.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=!/fence|grass|gravel|dry|asphalt/.test(o.material.name)}});sc.add(main);
  const M=new T.Matrix4(),Q=new T.Quaternion(),Y=new T.Vector3(0,1,0),C=new T.Color();
  for(const[n,l]of Object.entries(D.yer)){const p=g.scene.getObjectByName('P_'+n);if(!p)continue;const ms=[];p.traverse(o=>o.isMesh&&ms.push(o));
-  for(const o of ms){const I=new T.InstancedMesh(o.geometry,o.material,l.length);l.forEach((a,i)=>{M.compose(P(a[0],a[1],a[2]),Q.setFromAxisAngle(Y,a[3]),new T.Vector3(a[4],a[4],a[4]));I.setMatrixAt(i,M);const k=.86+((i*37)%29)/100;I.setColorAt(i,C.setRGB(k*(1+((i*13)%7)/60),k,k*.97))});
-   I.frustumCulled=false;I.castShadow=n!=='cimtutam'&&n!=='yabaniot';I.receiveShadow=true;sc.add(I);if(crops.has(n)&&l.some(a=>Math.abs(a[0])>2.8))cropM.push(I)}}
+  for(const o of ms){const I=new T.InstancedMesh(o.geometry,o.material,l.length);l.forEach((a,i)=>{M.compose(P(a[0],a[1],a[2]),Q.setFromAxisAngle(Y,a[3]),new T.Vector3(a[4],a[4],a[4]));I.setMatrixAt(i,M);const k=n.startsWith('araba')?1:.86+((i*37)%29)/100;I.setColorAt(i,C.setRGB(n.startsWith('araba')?1:k*(1+((i*13)%7)/60),k,n.startsWith('araba')?1:k*.97))});
+   I.frustumCulled=false;I.castShadow=o.material.name!=='a_golge'&&n!=='cimtutam'&&n!=='yabaniot';I.receiveShadow=true;sc.add(I);if(crops.has(n)&&l.some(a=>Math.abs(a[0])>2.8))cropM.push(I)}}
  start(D);$('load').hidden=true}catch(e){$('msg').textContent='Açılamadı: '+e.message;console.error(e)}
 function start(D){
  const box=[];// x0,y0,x1,y1 (blender ekseni)
  for(const k of D.kasa){const s=Math.sign(k.x),y=k.y-2.2,a=(x0,y0,x1,y1)=>box.push([Math.min(s*x0,s*x1),y0,Math.max(s*x0,s*x1),y1]);a(2.8,y,8.8,y+1.7);a(2.8,y+2.7,8.8,y+4.4);a(6.8,y,8.8,y+4.4)}
+ for(const n in D.yer)if(n.startsWith('araba'))for(const a of D.yer[n])box.push([a[0]-.98,a[1]-2.35,a[0]+.98,a[1]+2.35]);// park eden araclar
  box.push(...D.ob,[-5.5,-28,5.7,-3.3],[-10,-1,-3.1,-.5],[3,-1,10.6,-.5]);
  for(const[cy,o]of[[2,1],[54.85,-1]]){box.push([-1.7,cy-1.7,-1.55,cy+1.7],[1.55,cy-1.7,1.7,cy+1.7]);const a=cy-o*1.62;box.push([-1.7,a-.07,1.7,a+.07]);const b=cy+o*1.62;box.push([-1.7,b-.07,-.6,b+.07],[.6,b-.07,1.7,b+.07],[-.42,cy-.75,.42,cy+.75])}
  const free=(x,y)=>{if(x<-9.3||x>20||y<-33||y>59.6)return false;if(x>10.1&&x<11&&(y<-10.9||y>-8.8))return false;for(const b of box)if(x>b[0]-.25&&x<b[2]+.25&&y>b[1]-.25&&y<b[3]+.25)return false;return true};
