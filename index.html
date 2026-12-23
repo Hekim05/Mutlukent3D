@@ -19,6 +19,7 @@ button:focus-visible{outline:3px solid #ffd45e;outline-offset:2px}
 #cap{margin:0 auto;max-width:34em;min-height:5.2em;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:clamp(18px,2.4vw,24px);line-height:1.35;font-weight:600;text-wrap:balance;transition:opacity .5s}
 #tour div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#tour button{pointer-events:auto;font:inherit;color:#fff;background:#ffffff2e;border:0;border-radius:10px;min-height:44px;padding:0 13px;cursor:pointer}#pause{background:#ffc861!important;color:#1d2a20!important;min-width:112px}#rate{min-width:86px}
 body.t #top,body.t #bot,body.t #joy{display:none}
+#huzur{position:fixed;inset:0;display:grid;place-items:center;padding-bottom:22vh;padding-left:.32em;font-size:clamp(46px,13vw,120px);font-weight:300;letter-spacing:.32em;color:#fff;text-shadow:0 2px 26px #0009,0 0 3px #0006;opacity:0;pointer-events:none}
 #yukle{pointer-events:auto;font:inherit;color:#1d2a20;background:#fff;border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}#toast{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:#fff;color:#1d2a20;border-radius:10px;padding:12px 18px;z-index:9;white-space:nowrap}
 #load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#17382a;padding:24px;font-size:17px}#load b{font-size:28px}#bar{height:8px;width:min(280px,70vw);background:#ffffff33;border-radius:4px;overflow:hidden;margin:auto}#bar i{display:block;height:100%;width:0;background:#e0713f}
 [hidden]{display:none!important}
@@ -27,11 +28,12 @@ body.t #top,body.t #bot,body.t #joy{display:none}
 <div id="top"><div><h1>Mutlukent Kent Bostanı</h1><p>Ölçüler yaklaşık · Sürüm <span id="ver"></span></p></div><div id="tb"><button id="yukle" hidden>Telefona ekle</button><button id="light">Gündüz yap</button><button id="season">Kasaları boşalt</button></div></div>
 <div id="joy" aria-label="Yürüme kolu"><i></i></div>
 <div id="bot"><div id="mode"><button id="walk" aria-pressed="true">Yürü</button><button id="fly" aria-pressed="false">Kuşbakışı</button></div><div id="go"></div><button id="intro">Kendini tanıt</button></div>
+<div id="huzur" aria-live="polite"></div>
 <div id="tour" hidden><p id="cap" aria-live="polite"></p><div><button id="pause">Duraklat</button><button id="rate" aria-label="Anlatım hızı">Hız 1×</button><button id="snd" aria-pressed="true">Ses açık</button><button id="stop">Turu bitir</button></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="load"><b>Bostan hazırlanıyor</b><div id="bar"><i></i></div><span id="msg">Yükleniyor</span></div>
 <script>
-const APP_VERSION='2026.12.23-2';document.getElementById('ver').textContent=APP_VERSION;
+const APP_VERSION='2026.12.23-3';document.getElementById('ver').textContent=APP_VERSION;
 const toast=(m,s=4000)=>{const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.z);toast.z=setTimeout(()=>t.hidden=true,s)};
 if('serviceWorker' in navigator){
  const vardi=!!navigator.serviceWorker.controller;let bir=false;
@@ -131,7 +133,7 @@ function start(D){
   {p:[-1.0,29.0],via:[[-3.1,33.0],[-2.2,31.8]],l:[.42,28.4,.92],z:1.42,w:3,a:1,c:["Kekik. Boyu alçak, kokusu keskin."]},
   {p:[-.85,2.6],via:[[-2.05,27],[-2.1,20],[-2.1,12],[-1.7,6.2],[-.25,4.7],[-.05,3.6],[-.6,3.15]],w:.1,v:1.75,c:["Şimdi biraz oturalım."]},
   {p:[-1.27,2.48],f:50,l:[6.2,9.2,2.05],z:1.3,v:.5,w:3.4,a:1,c:["Günün en güzel saati bu."]},
-  {p:[-1.27,2.47],f:50,l:[6.2,9.2,2.15],z:1.3,w:4,c:[]},
+  {p:[-1.27,2.47],f:50,l:[6.2,9.2,2.15],z:1.3,w:11,huzur:1,c:[]},
   {p:[-1.27,2.46],f:50,l:[6.2,9.2,2.15],z:1.3,w:5,a:1,c:["Bostana bekleriz."]}];
  let tour=null,au=null,sndOn=true;const cap=$('cap'),V2=(a)=>new T.Vector3(a[0],a[1],0);
  function audio(){try{au=au||new (window.AudioContext||window.webkitAudioContext)();au.resume();if(!au.nz){const b=au.createBuffer(1,au.sampleRate*4,au.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;au.nz=b}}catch{au=null}}
@@ -154,7 +156,7 @@ function start(D){
  function say(q){cap.textContent=q;cap.style.opacity=1;hush();const n='m'+String(SES.indexOf(q)).padStart(2,'0');const ok=voice(n)&&buf[n];tour.say=true;tour.capT=ok?Math.max(2,buf[n].duration+.45):Math.max(3.2,q.length*.068)}
  function leg(i){const s=TUR[i],a=tour.pos.clone();if(!s.a)s.c.forEach(c=>tour.q.push(c));tour.ar=!s.a;const pts=[a,...(s.via||[]).map(V2),V2(s.p)];tour.i=i;tour.d=0;tour.hold=0;tour.br=false;const same=pts.length===2&&a.distanceTo(pts[1])<.05;tour.cv=same?null:new T.CatmullRomCurve3(pts,false,'centripetal');if(tour.cv)tour.cv.arcLengthDivisions=400;tour.L=tour.cv?tour.cv.getLength():0;tour.z1=s.z||1.64;tour.z0=tour.z}
  function begin(){audio();paused=false;$('pause').textContent='Duraklat';el.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';el.play().catch(()=>{});preload();decode();if(k!=='eve')$('light').click();if(!full)$('season').click();set('walk');const s=TUR[0];x=s.p[0];y=s.p[1];yaw=3.2;pit=.03;tour={rdy:0,pos:V2(s.p),z:1.64,q:[],capT:0,t:0,step:0,bird:2,v:0};leg(0);document.body.classList.add('t');$('tour').hidden=false;cap.textContent='';dirty=true}
- function end(){if(!tour)return;hush();if(paused){paused=false;au&&au.resume()}tour=null;document.body.classList.remove('t');$('tour').hidden=true;if(!free(x,y)&&Math.abs(x)<1.7&&y<4){x=-2.2;y=4.6;yaw=.9;pit=.08}cam.fov=64+(innerWidth<innerHeight?12:0);cam.updateProjectionMatrix();dirty=true}
+ function end(){if(!tour)return;$('huzur').textContent='';$('huzur').style.opacity=0;hush();if(paused){paused=false;au&&au.resume()}tour=null;document.body.classList.remove('t');$('tour').hidden=true;if(!free(x,y)&&Math.abs(x)<1.7&&y<4){x=-2.2;y=4.6;yaw=.9;pit=.08}cam.fov=64+(innerWidth<innerHeight?12:0);cam.updateProjectionMatrix();dirty=true}
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
  function tourStep(dt){const o=tour,s=TUR[o.i];o.t+=dt;
   if((o.bird-=dt)<0){bird();o.bird=3+Math.random()*6}
@@ -165,7 +167,7 @@ function start(D){
    if(s.l&&o.L-o.d<1.5)[tx,ty,tz]=s.l;else{const a=o.cv.getPointAt(Math.min(1,(o.d+2.4)/o.L));const h=o.cv.getTangentAt(Math.min(1,(o.d+.6)/o.L));const dd=a.distanceTo(o.pos)<.8?h.multiplyScalar(3).add(o.pos):a;const w=Math.sin(o.t*.42)*.55;tx=dd.x+w*(dd.y-o.pos.y)*.5;ty=dd.y-w*(dd.x-o.pos.x)*.5;tz=o.z-.16;rate=1.9}}
   else{if(!o.ar){o.ar=true;s.c.forEach(c=>o.q.push(c))}o.v=0;o.z+=(o.z1-o.z)*Math.min(1,dt*1.6);o.hold+=dt;const L=s.l||[o.pos.x+Math.cos(yaw)*4,o.pos.y+Math.sin(yaw)*4,o.z-.1];[tx,ty,tz]=s.l2&&o.hold>s.w*.5+.6?s.l2:L;rate=1.5;
   }
-  const lift=0;
+  const hz=s.huzur&&!walking?sm((o.hold-.8)/2)*(1-sm((o.hold-6.8)/3.6)):0;if(hz!==o.hz){o.hz=hz;$('huzur').textContent=hz?'HUZUR':'';$('huzur').style.opacity=hz}const lift=0;
   x=o.pos.x;y=o.pos.y;const dx=tx-x,dy=ty-y,ty_=Math.atan2(dy,dx),tp=Math.atan2(tz-o.z,Math.hypot(dx,dy)),e=1-Math.exp(-dt*rate);
   o.w=(o.w||0)+(Math.max(-1.15,Math.min(1.15,wrap(ty_-yaw)*rate))-(o.w||0))*Math.min(1,dt*4);yaw+=o.w*dt;pit+=(tp-pit)*e;const pf=innerWidth<innerHeight?12:0;o.f=(o.f||64)+((s.f&&!walking?s.f:64)-(o.f||64))*Math.min(1,dt*.7);const f=o.f+pf-lift*5;if(Math.abs(cam.fov-f)>.01){cam.fov=f;cam.updateProjectionMatrix()}
   cam.position.copy(P(x,y,o.z+(walking?Math.abs(Math.sin(o.d*4.4))*.022*Math.min(1,o.v):0)+lift*.06+Math.sin(o.t*1.5)*.003));const c=Math.cos(pit+lift*.05);cam.lookAt(cam.position.clone().add(P(Math.cos(yaw)*c,Math.sin(yaw)*c,Math.sin(pit+lift*.05))));dirty=true;
