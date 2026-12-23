@@ -48,7 +48,7 @@ body.t #top,body.t #bot,body.t #joy{display:none}
 <div id="toast" role="status" hidden></div>
 <div id="load"><b>Bostan hazırlanıyor</b><div id="bar"><i></i></div><span id="msg">Yükleniyor</span></div>
 <script>
-const APP_VERSION='2026.12.23-11';document.getElementById('ver').textContent=APP_VERSION;
+const APP_VERSION='2026.12.23-12';document.getElementById('ver').textContent=APP_VERSION;
 const toast=(m,s=4000)=>{const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.z);toast.z=setTimeout(()=>t.hidden=true,s)};
 if('serviceWorker' in navigator){
  const vardi=!!navigator.serviceWorker.controller;let bir=false;
@@ -321,10 +321,11 @@ function start(D){
   o.hal=HALKA.map(h=>{const m=new T.Mesh(new T.TorusGeometry(h[3],.014,10,48),new T.MeshBasicMaterial({color:0x4dff88,transparent:true,opacity:.85,toneMapped:false,fog:false}));m.position.copy(toW(new T.Vector3(...h)));m.visible=false;sc.add(m);return m});
   for(const n in SZ)pre['u_'+n]=fetch('./ses/u_'+n+'.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).catch(()=>null);return UG=o}
  const yy=(p,s,r,b,op,om,v,q=0)=>{const d=UG.dum[UG.di++%90];d.position.copy(toW(p));d.userData={t:0,s,b,op,om,v:v?v.clone():null};d.material.color.set(r);d.material.blending=q?T.AdditiveBlending:T.NormalBlending;d.scale.setScalar(s);d.material.opacity=op;d.visible=true};
- const ses=(...a)=>{if(au&&sndOn)noise(au.currentTime,...a)};
- // konusma: on 2 telsiz (anlatimi keser), 0 anlatim
- function sy(n,on=2,son=null){const o=uc;if(on===2){o.sq=o.sq.filter(q=>q.on===2);if(o.kon&&o.kon.on===0){o.kon=null;o.kt=0}}if(o.sq.length<4||son)o.sq.push({n,on,son})}
- function syAdim(dt){const o=uc;if(o.kt>0){o.kt-=dt;if(o.kt<=0){const s=o.kon&&o.kon.son;o.kon=null;$('uca').style.opacity=0;if(s)s()}}
+ const bilgi=()=>!!(uc&&uc.kon&&uc.kon.on===0),ses=(...a)=>{if(!au||!sndOn)return;if(bilgi())a[4]*=.2;noise(au.currentTime,...a)};
+ // konusma: on 0 bilgi (hic kesilmez), 1 av sesi (bilgi calarken ya da sira doluyken atlanir), 2 kule ve komut (bilginin bitmesini bekler)
+ const AV=/^(h\d|f\d|w4)$/;
+ function sy(n,on=AV.test(n)?1:2,son=null){const o=uc;if(on===1&&(o.kon||o.sq.length||o.bs>9))return;if(o.sq.length<4||son)o.sq.push({n,on,son})}
+ function syAdim(dt){const o=uc;if(o.ph===2&&!bilgi())o.bs+=dt;if(o.kt>0){o.kt-=dt;if(o.kt<=0){const s=o.kon&&o.kon.son;if(o.kon&&o.kon.on===0)o.bs=0;o.kon=null;$('uca').style.opacity=0;if(s)s()}}
   if(!o.kon&&o.sq.length){const q=o.kon=o.sq.shift(),[k,m]=SZ[q.n];const e=$('uca');e.textContent='';const b=document.createElement('b');b.textContent=KIM[k][0]+': ';b.style.color=KIM[k][1];e.append(b,m);e.style.opacity=1;hush();const ok=voice('u_'+q.n)&&buf['u_'+q.n];o.say=true;o.kt=ok?buf['u_'+q.n].duration+.3:Math.max(1.6,m.length*.06);o.sus=0}
   else if(!o.kon)o.sus+=dt}
  const not=(m,s=2.4)=>{const e=$('ucn');e.textContent=m;e.style.opacity=1;uc.nt=s};
@@ -336,7 +337,7 @@ function start(D){
  async function ucBasla(){if(tour||bug||uc)return;audio();el.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';el.play().catch(()=>{});$('mg').textContent='Hazırlanıyor…';
   try{await ucYukle();await Promise.race([decode(),new Promise(r=>setTimeout(r,5000))])}catch(e){console.error(e);$('mg').textContent='Yüklenemedi, tekrar dene';return}$('mg').textContent='Göreve başla';if(tour||bug||uc)return;ucMenu(false);
   paused=false;if(k!=='eve')$('light').click();if(!full)$('season').click();set('walk');document.body.classList.add('t');$('uc').hidden=false;$('ucp').textContent='Duraklat';
-  uc={t:0,ph:0,p:new T.Vector3(0,1.6,TZ),h:Math.PI/2,a:0,r:0,v:0,sx:0,sy:0,cf:new T.Vector3(0,1,0),izin:false,bek:false,oto:false,fuze:4,sk:0,ilkav:0,av:0,kav:0,kmod:0,kok:false,kil:0,sq:[],kon:null,kt:0,sus:0,nt:0,fire:0,cd:{},hv:0,an:[],sal:0,th:.12,ac:0,
+  uc={t:0,ph:0,p:new T.Vector3(0,1.6,TZ),h:Math.PI/2,a:0,r:0,v:0,sx:0,sy:0,cf:new T.Vector3(0,1,0),izin:false,bek:false,oto:false,fuze:4,sk:0,ilkav:0,av:0,kav:0,kmod:0,kok:false,kil:0,sq:[],kon:null,kt:0,sus:0,bs:5,nt:0,fire:0,cd:{},hv:0,an:[],sal:0,th:.12,ac:0,
    kol:{p:new T.Vector3(.125,1.93,TZ),d:new T.Vector3(0,1,0),b:0,v:0,fire:0},fz:UG.fz.map(o=>({o,on:0})),bit:UG.bit.map(b=>({...b,on:0,yeni:0,p:new T.Vector3(),d:new T.Vector3(1,0,0),b:0,hp:4,w:new T.Vector3()})),bal:UG.bal.map(o=>({o,on:0})),mer:UG.mer.map(o=>({o,on:0}))};
   BG.ugur.visible=BG.blob.visible=true;UG.altin.visible=!!ay.kol;$('ucc').textContent='Kokpit';for(const i of BG.iz)i.me.visible=false;jetAc();cam.near=.02;cam.updateProjectionMatrix();hud.style.opacity=1;if(ay.kol)sy('w1');anaYaz();ucYaz();dirty=true}
  function ucBitir(){if(!uc)return;hush();jetKapat();if(paused){paused=false;au&&au.resume()}uc=null;cam.clearViewOffset();for(const m of[BG.ugur,BG.blob,UG.altin,...UG.fz,...UG.bit.map(b=>b.o),...UG.dum,...UG.mer,...UG.bal,...UG.hal])m.visible=false;hud.style.opacity=0;hud.style.background='';hx.setTransform(1,0,0,1,0,0);hx.clearRect(0,0,hud.width,hud.height);document.body.classList.remove('t');$('uc').hidden=true;$('uca').style.opacity=$('ucn').style.opacity=0;cam.near=.08;cam.up.set(0,1,0);cam.fov=64+(innerWidth<innerHeight?12:0);cam.updateProjectionMatrix();x=-2.2;y=4.6;yaw=.9;pit=.08;dirty=true}
@@ -355,7 +356,7 @@ function start(D){
  function bitDog(b){for(let i=0;i<60;i++){b.p.set((Math.random()-.5)*16,8+Math.random()*44,1.5+Math.random()*1.5);const L=b.p.distanceTo(uc.p);if(ay.hizli?L>6:L>3.5&&L<9)break}b.on=1;b.hp=3;b.yem=0;b.t=Math.random()*9;b.v=1.5;b.o.visible=true;bitYol(b);b.d.copy(b.w).sub(b.p).normalize()}
  const bitYol=b=>b.w.set((Math.random()-.5)*16.5,7+Math.random()*47,1.3+Math.random()*1.9);
  function vur(b,kim){const o=uc;b.on=2;b.t=0;b.dv=b.d.clone().multiplyScalar(1.2);if(o.he===b){o.he=null;o.kil=0}ses(.5,620,90,.5,.6,.02);yy(b.p,.10,0xffd27a,.5,.95,.16,null,1);for(let i=0;i<7;i++)yy(b.p,.03,0xa59d92,.10,.75,1.1,new T.Vector3(Math.random()-.5,Math.random()-.5,Math.random()*.7).multiplyScalar(.35));
-  puan(PUAN[kim],kim==='kol'?'Altın Göz':kim==='fuze'?'füze':'mermi');o.ilkav++;if(kim==='kol'){o.kav++;if(bir('w4',7))sy('w4')}else{o.av++;if(bir('h',4))sy('h'+(1+o.av%3))}ucYaz()}
+  puan(PUAN[kim],kim==='kol'?'Altın Göz':kim==='fuze'?'füze':'mermi');o.ilkav++;if(kim==='kol'){o.kav++;if(bir('w4',14))sy('w4')}else{o.av++;if(bir('h',7))sy('h'+(1+o.av%3))}ucYaz()}
  function mermi(p,d,kim){const m=uc.mer[UG.mi++%32];m.on=1;m.t=0;m.kim=kim;m.p=p.clone();m.d=d.clone().normalize();m.o.visible=true}
  function inisYol(){const o=uc,p=o.p,q=[p.clone(),p.clone().addScaledVector(o.f,.45)];for(const h of HALKA)if(h[1]<p.y-.75)q.push(new T.Vector3(h[0],h[1],h[2]));q.push(new T.Vector3(0,3.15,.955),new T.Vector3(0,2.7,TZ),new T.Vector3(0,2.2,TZ),new T.Vector3(0,1.75,TZ));o.yol=new T.CatmullRomCurve3(q,false,'centripetal');o.yol.arcLengthDivisions=500;o.yL=o.yol.getLength();o.ys=0;o.ph=3;o.oto=false;o.izin=false;o.hile=null;anaYaz()}
  function ucStep(dt){const o=uc,G=BG;o.t+=dt;const pr=innerWidth<innerHeight;syAdim(dt);if(o.nt>0&&(o.nt-=dt)<=0)$('ucn').style.opacity=0;
@@ -424,9 +425,9 @@ function start(D){
   UG.hal.forEach((m,i)=>{m.visible=o.izin&&o.ph===2||o.ph===3&&HALKA[i][1]<p.y-.1;if(m.visible)m.material.opacity=.45+.4*Math.sin(o.t*5+i*.9)});
   for(const d of UG.dum)if(d.visible){const u=d.userData;u.t+=dt;const w=u.t/u.om;if(w>=1){d.visible=false;continue}d.scale.setScalar(Math.max(.001,u.s+u.b*w));d.material.opacity=u.op*(1-w);if(u.v){d.position.add(toW(u.v).multiplyScalar(dt));u.v.multiplyScalar(1-dt*1.5)}}
   // kisa anlatimlar
-  if(o.ph===2&&!o.kon&&!o.sq.length&&o.sus>(o.an.length?6:3.5)){const kn=ay.kol&&o.an.length%2===1,pre_=kn?'a':'u',say=o.an.filter(q=>q[0]===pre_).length%8+1;const n=pre_+say;o.an.push(n);sy(n,0)}
-  if(o.ph===2&&(o.bird=(o.bird||4)-dt)<0){bird();o.bird=5+Math.random()*7}
-  const ton=o.he&&o.ph===2&&o.hd<6?(kil?1:o.kil>.05?(o.t*6%1<.45?.8:0):0):0;jetSet(o.th,(o.ph===0?.4:.75)*(o.kon?.45:1),o.kon?ton*.4:ton);
+  if(o.ph===2&&!o.kon&&!o.sq.length&&o.sus>.6&&o.bs>9){const kn=ay.kol&&o.an.length%2===1,pre_=kn?'a':'u',say=o.an.filter(q=>q[0]===pre_).length%8+1;const n=pre_+say;o.an.push(n);sy(n,0)}
+  if(o.ph===2&&!bilgi()&&(o.bird=(o.bird||4)-dt)<0){bird();o.bird=5+Math.random()*7}
+  const ton=o.he&&o.ph===2&&o.hd<6?(kil?1:o.kil>.05?(o.t*6%1<.45?.8:0):0):0;jetSet(o.th,(o.ph===0?.4:.75)*(bilgi()?.2:o.kon?.45:1),bilgi()?ton*.1:o.kon?ton*.4:ton);
   // kamera
   let cp,look,cu,fv;o.cf.lerp(f,1-Math.exp(-dt*(o.hile?14:6.5))).normalize();o.sal*=Math.exp(-dt*6);
   if(o.kok&&o.ph!==4){fv=pr?66:50;cp=p.clone().addScaledVector(f,.045).addScaledVector(bu,.012);look=cp.clone().add(f);cu=bu.clone();G.ugur.visible=false}

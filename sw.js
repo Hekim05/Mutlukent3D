@@ -1,4 +1,4 @@
-const VERSION = '2026.12.23-11';
+const VERSION = '2026.12.23-12';
 // Buyuk dosyalar (model, ses, gokyuzu) degisince VERI'yi de artir; yoksa her surumde yeniden inmez.
 const VERI = 'veri-1', APP = 'app-' + VERSION;
 const KABUK = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
