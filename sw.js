@@ -1,8 +1,8 @@
-const VERSION = '2026.12.23-4';
+const VERSION = '2026.12.23-5';
 // Buyuk dosyalar (model, ses, gokyuzu) degisince VERI'yi de artir; yoksa her surumde yeniden inmez.
 const VERI = 'veri-1', APP = 'app-' + VERSION;
 const KABUK = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
-const KALICI = ['./bostan.glb', './yerlesim.json', './gok.jpg', './bati.jpg', ...Array.from({length: 13}, (_, i) => './ses/m' + String(i + 1).padStart(2, '0') + '.mp3'),
+const KALICI = ['./bostan.glb', './yerlesim.json', './gok.jpg', './bati.jpg', ...[1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(i => './ses/m' + String(i).padStart(2, '0') + '.mp3'),
   ...['build/three.module.js', 'build/three.core.js', 'examples/jsm/controls/OrbitControls.js', 'examples/jsm/loaders/GLTFLoader.js', 'examples/jsm/utils/BufferGeometryUtils.js'].map(f => 'https://cdn.jsdelivr.net/npm/three@0.180.0/' + f)];
 const veriAl = async () => { const c = await caches.open(VERI); let yeni = 0; for (const u of KALICI) if (!await c.match(u)) { await c.add(new Request(u, { mode: 'cors' })); yeni++; } return yeni; };
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(APP).then(c => c.addAll(KABUK.map(u => new Request(u, { cache: 'reload' }))))); });
