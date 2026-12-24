@@ -50,7 +50,7 @@ body.t #top,body.t #bot,body.t #joy{display:none}
 <div id="toast" role="status" hidden></div>
 <div id="load"><b>Bostan hazırlanıyor</b><div id="bar"><i></i></div><span id="msg">Yükleniyor</span></div>
 <script>
-const APP_VERSION='2026.12.23-16';document.getElementById('ver').textContent=APP_VERSION;
+const APP_VERSION='2026.12.24-1';document.getElementById('ver').textContent=APP_VERSION;
 const toast=(m,s=4000)=>{const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.z);toast.z=setTimeout(()=>t.hidden=true,s)};
 if('serviceWorker' in navigator){
  const vardi=!!navigator.serviceWorker.controller;let bir=false;
@@ -146,7 +146,7 @@ function start(D){
   {p:[4.7,14.7],via:[[1.98,8.9],[2.1,11.5],[2.2,13.9]],l:[5.6,13.3,.85],l2:[5.6,16.1,.9],z:1.45,w:3.5,c:["Yükseltilmiş U kasalarda ekiyoruz. İki yanda dokuzar, toplam on sekiz kasa; her kasayı iki kursiyer paylaşıyor."]},
   {p:[1.0,25.75],via:[[3.1,14.75],[2.15,15.9],[2.1,20],[2.0,24.2]],l:[-.42,26.35,1.0],z:1.48,w:3,a:1,c:["Biberiye. Kurağa dayanıklı, kışın da yeşil."]},
   {p:[5.6,36.6],via:[[2.0,27],[2.1,30],[2.15,34.6],[3.2,36.5]],l:[6.6,34.9,.8],l2:[6.6,38.3,.9],z:1.5,w:2.5,c:["Kasa başında kursiyerlerimize danışmanlık veriyoruz: toprak, su, hastalık, zararlı."]},
-  {p:[.2,50.4],via:[[3.3,36.7],[2.15,38],[2.1,44],[1.9,48.8]],l:[0,54.8,1.7],w:2,c:["Bugüne kadar bostanlarımızda dört bine yakın kişi toprakla buluştu."]},
+  {p:[.2,50.4],via:[[3.3,36.7],[2.15,38],[2.1,44],[1.9,48.8]],l:[0,54.8,1.7],w:2,c:[]},
   {p:[-1.0,47.1],via:[[-1.6,49.8],[-1.7,48.4]],l:[.42,46.5,.98],z:1.48,w:3,a:1,c:["Adaçayı. Yaprağına dokununca kokusu elinizde kalır."]},
   {p:[-4.6,33.1],via:[[-2.05,45.5],[-2.1,40],[-2.1,34.6],[-2.45,33.25]],l:[-5.5,31.7,.85],l2:[-5.5,34.6,.9],z:1.45,w:2.5,c:["Eğitimlerimiz bahar ve güz olmak üzere iki dönem. Katılım herkese açık."]},
   {p:[-1.0,29.0],via:[[-3.1,33.0],[-2.2,31.8]],l:[.42,28.4,.92],z:1.42,w:3,a:1,c:["Kekik. Boyu alçak, kokusu keskin."]},
@@ -159,7 +159,7 @@ function start(D){
  function noise(t0,dur,f0,f1,q,vol,atk){if(!au||!sndOn)return;const s=au.createBufferSource(),f=au.createBiquadFilter(),g=au.createGain();s.buffer=au.nz;s.loop=true;f.type='bandpass';f.Q.value=q;f.frequency.setValueAtTime(f0,t0);f.frequency.linearRampToValueAtTime(f1,t0+dur);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+dur*atk);g.gain.linearRampToValueAtTime(0,t0+dur);s.connect(f).connect(g).connect(au.destination);s.start(t0,Math.random()*2);s.stop(t0+dur+.05)}
  function bird(){if(!au||!sndOn)return;const t=au.currentTime,n=2+Math.random()*4|0,b=2600+Math.random()*1600;for(let i=0;i<n;i++){const o=au.createOscillator(),g=au.createGain(),s=t+i*.16;o.frequency.setValueAtTime(b,s);o.frequency.exponentialRampToValueAtTime(b*(Math.random()<.5?1.35:.75),s+.1);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.018,s+.02);g.gain.linearRampToValueAtTime(0,s+.11);o.connect(g).connect(au.destination);o.start(s);o.stop(s+.13)}}
  // Anlatim: ses/dNN.mp3 (erkek ses), TUR'daki cumle sirasiyla, dosya no'lari NO'da. Cumle degisirse kaydi da yenile.
- const SES=TUR.flatMap(s=>s.c),NO=[1,14,3,4,5,6,7,8,9,10,11,12,13],buf={},pre={},url={};let cur=null,loaded=false,rate=1,paused=false;
+ const SES=TUR.flatMap(s=>s.c),NO=[1,14,3,4,5,6,8,9,10,11,12,13],buf={},pre={},url={};let cur=null,loaded=false,rate=1,paused=false;
  // Konusma <audio> ile calar: hiz degisince ses kalinligi bozulmaz
  const el=new Audio();el.preservesPitch=el.mozPreservesPitch=el.webkitPreservesPitch=true;
  function preload(){if(loaded)return;loaded=true;for(const n of[...SES.map((_,i)=>'d'+String(NO[i]).padStart(2,'0')),...TK.map((_,i)=>'c'+String(i+1).padStart(2,'0'))])pre[n]=fetch('./ses/'+n+'.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).catch(()=>null)}
